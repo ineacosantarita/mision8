@@ -1,0 +1,1585 @@
+<meta charset="UTF-8">
+<title>Súper Reconciliación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --paper:#FBF3E0;
+    --paper-soft:#F2E4C4;
+    --ink:#1D2340;
+    --ink-soft:#514E72;
+    --surface:#FFFFFF;
+    --surface-alt:#F6ECD4;
+    --line:rgba(29,35,64,0.14);
+    --shadow:rgba(29,35,64,0.20);
+    --cape:#E23E37;
+    --cape-dark:#B72E29;
+    --gold:#F0AC2E;
+    --gold-dark:#C4841A;
+    --leaf:#2F8C58;
+    --leaf-dark:#215F3D;
+    --laguna:#1F8C88;
+    --laguna-dark:#166663;
+    --danger:#D64545;
+    --success:#2F8C58;
+    --hill-far:#8FC59A;
+    --hill-mid:#4FA36A;
+    --hill-near:#B98A54;
+    --water:#7ED0CB;
+    --sky:#CFEAF2;
+    --star-op:0;
+    --focus:#1D2340;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#131730;
+      --paper-soft:#1B2044;
+      --ink:#F3EEDD;
+      --ink-soft:#C2C3DE;
+      --surface:#1C2148;
+      --surface-alt:#232A57;
+      --line:rgba(243,238,221,0.14);
+      --shadow:rgba(0,0,0,0.55);
+      --cape:#FF6B62;
+      --cape-dark:#E23E37;
+      --gold:#FFCE66;
+      --gold-dark:#F0AC2E;
+      --leaf:#63CD8E;
+      --leaf-dark:#2F8C58;
+      --laguna:#5CE0D8;
+      --laguna-dark:#1F8C88;
+      --danger:#FF7A7A;
+      --success:#63CD8E;
+      --hill-far:#232C57;
+      --hill-mid:#2B3868;
+      --hill-near:#39306B;
+      --water:#2A4C78;
+      --sky:#0E1230;
+      --star-op:1;
+      --focus:#FFCE66;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#131730;
+    --paper-soft:#1B2044;
+    --ink:#F3EEDD;
+    --ink-soft:#C2C3DE;
+    --surface:#1C2148;
+    --surface-alt:#232A57;
+    --line:rgba(243,238,221,0.14);
+    --shadow:rgba(0,0,0,0.55);
+    --cape:#FF6B62;
+    --cape-dark:#E23E37;
+    --gold:#FFCE66;
+    --gold-dark:#F0AC2E;
+    --leaf:#63CD8E;
+    --leaf-dark:#2F8C58;
+    --laguna:#5CE0D8;
+    --laguna-dark:#1F8C88;
+    --danger:#FF7A7A;
+    --success:#63CD8E;
+    --hill-far:#232C57;
+    --hill-mid:#2B3868;
+    --hill-near:#39306B;
+    --water:#2A4C78;
+    --sky:#0E1230;
+    --star-op:1;
+    --focus:#FFCE66;
+  }
+  :root[data-theme="light"]{
+    --paper:#FBF3E0;
+    --paper-soft:#F2E4C4;
+    --ink:#1D2340;
+    --ink-soft:#514E72;
+    --surface:#FFFFFF;
+    --surface-alt:#F6ECD4;
+    --line:rgba(29,35,64,0.14);
+    --shadow:rgba(29,35,64,0.20);
+    --cape:#E23E37;
+    --cape-dark:#B72E29;
+    --gold:#F0AC2E;
+    --gold-dark:#C4841A;
+    --leaf:#2F8C58;
+    --leaf-dark:#215F3D;
+    --laguna:#1F8C88;
+    --laguna-dark:#166663;
+    --danger:#D64545;
+    --success:#2F8C58;
+    --hill-far:#8FC59A;
+    --hill-mid:#4FA36A;
+    --hill-near:#B98A54;
+    --water:#7ED0CB;
+    --sky:#CFEAF2;
+    --star-op:0;
+    --focus:#1D2340;
+  }
+
+  /* ============ RESET / BASE ============ */
+  *,*::before,*::after{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:'Fredoka','Nunito',sans-serif;
+    font-weight:600;
+    text-wrap:balance;
+    margin:0 0 .4em;
+    color:var(--ink);
+  }
+  p{margin:0 0 1em;}
+  button{font-family:inherit;}
+  img,svg{display:block;max-width:100%;}
+  .quote{font-family:'Caveat',cursive;}
+
+  :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
+  }
+
+  .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+  /* ============ LAYOUT SHELL ============ */
+  #app{max-width:1080px;margin:0 auto;padding:0 20px 80px;}
+  .screen{display:none;animation:fadeUp .5s ease both;}
+  .screen.active{display:block;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ============ HUD ============ */
+  #hud{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;gap:14px;
+    padding:10px 18px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(8px);
+    border-bottom:2px solid var(--line);
+  }
+  .hud-brand{display:flex;align-items:center;gap:8px;font-family:'Fredoka';font-weight:600;font-size:1rem;color:var(--cape);white-space:nowrap;}
+  .hud-brand svg{width:26px;height:26px;}
+  .hud-spacer{flex:1;}
+  .hud-power{display:flex;align-items:center;gap:10px;min-width:0;}
+  .hud-bar-wrap{display:flex;flex-direction:column;gap:3px;min-width:110px;flex:1;max-width:220px;}
+  .hud-bar-label{font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+  .hud-bar{position:relative;height:12px;border-radius:99px;background:var(--surface-alt);border:1.5px solid var(--line);overflow:hidden;}
+  .hud-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--laguna),var(--leaf));border-radius:99px;transition:width .6s cubic-bezier(.4,1.4,.5,1);}
+  .hud-bar-goal{position:absolute;top:-2px;bottom:-2px;left:70%;width:2px;background:var(--gold-dark);}
+  .hud-trophy{
+    display:flex;align-items:center;gap:6px;
+    background:var(--surface);border:1.5px solid var(--gold-dark);
+    padding:6px 12px;border-radius:99px;cursor:pointer;
+    font-weight:800;font-size:.82rem;color:var(--ink);
+    box-shadow:0 2px 0 var(--gold-dark);
+    transition:transform .2s ease, background .2s ease;
+  }
+  .hud-trophy:hover{transform:translateY(-1px);}
+  .hud-trophy svg{width:20px;height:20px;}
+  .hud-trophy.is-unlocked{background:var(--gold);color:var(--ink);border-color:var(--gold-dark);}
+  .hud-trophy.is-unlocked svg{color:var(--ink);}
+  .theme-toggle{
+    display:flex;align-items:center;justify-content:center;
+    width:36px;height:36px;border-radius:99px;
+    background:var(--surface-alt);border:1.5px solid var(--line);cursor:pointer;color:var(--ink);
+    flex:0 0 auto;
+  }
+  .theme-toggle svg{width:18px;height:18px;}
+
+  @media (max-width:480px){
+    #hud{flex-wrap:wrap;row-gap:8px;}
+    .hud-spacer{display:none;}
+    .hud-brand{order:1;}
+    .theme-toggle{order:2;}
+    .hud-power{order:3;flex:1 1 100%;}
+    .hud-bar-wrap{max-width:none;}
+  }
+
+  /* ============ HERO / HUB HEADER ============ */
+  .hero-scene{
+    position:relative;margin:22px 0 6px;border-radius:26px;overflow:hidden;
+    border:2px solid var(--line);box-shadow:0 10px 30px var(--shadow);
+    background:var(--sky);
+  }
+  .hero-scene svg{width:100%;height:auto;display:block;}
+  .hill-far{fill:var(--hill-far);}
+  .hill-mid{fill:var(--hill-mid);}
+  .hill-near{fill:var(--hill-near);}
+  .water{fill:var(--water);}
+  .star{fill:var(--ink);opacity:var(--star-op);}
+  .sun-moon{fill:var(--gold);}
+  .hero-copy{
+    position:relative;padding:34px 26px 26px;text-align:center;
+  }
+  .eyebrow-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--surface);border:2px solid var(--cape);color:var(--cape-dark);
+    font-weight:800;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;
+    padding:6px 14px;border-radius:99px;margin-bottom:14px;
+  }
+  :root[data-theme="dark"] .eyebrow-badge,
+  @media (prefers-color-scheme:dark){ .eyebrow-badge{color:var(--cape);} }
+  .hero-copy h1{
+    font-size:clamp(1.9rem,4.4vw + 1rem,3.1rem);
+    line-height:1.05;color:var(--cape-dark);
+    text-shadow:2px 2px 0 var(--surface);
+  }
+  :root[data-theme="dark"] .hero-copy h1{color:var(--cape);text-shadow:2px 2px 0 rgba(0,0,0,.35);}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .hero-copy h1{color:var(--cape);text-shadow:2px 2px 0 rgba(0,0,0,.35);} }
+  .hero-copy .lead{
+    max-width:560px;margin:10px auto 18px;font-size:1.05rem;color:var(--ink-soft);font-weight:600;
+  }
+  .teacher-tag{
+    display:inline-flex;flex-direction:column;align-items:center;gap:2px;
+    background:var(--surface);border:2px dashed var(--gold-dark);
+    padding:10px 20px;border-radius:16px;
+    font-size:.9rem;color:var(--ink);
+  }
+  .teacher-tag b{font-family:'Fredoka';font-weight:600;color:var(--laguna-dark);}
+  .goal-note{
+    margin:18px auto 0;max-width:520px;font-size:.92rem;color:var(--ink-soft);
+    background:var(--surface-alt);border:1.5px solid var(--line);border-radius:14px;padding:10px 16px;
+  }
+  .goal-note strong{color:var(--cape-dark);}
+
+  /* ============ MISSION MAP ============ */
+  .map-title{text-align:center;margin:38px 0 6px;font-size:clamp(1.3rem,2.4vw + .8rem,1.7rem);}
+  .map-sub{text-align:center;color:var(--ink-soft);margin:0 0 26px;font-weight:600;font-size:.95rem;}
+  .mission-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:22px;position:relative;
+  }
+  .mission-card{
+    position:relative;
+    background:var(--surface);border:2px solid var(--line);border-radius:22px;
+    padding:22px 18px 20px;text-align:center;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    box-shadow:0 6px 0 var(--line);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .mission-card:hover{transform:translateY(-4px);border-color:var(--laguna);}
+  .mission-card:active{transform:translateY(0);box-shadow:0 3px 0 var(--line);}
+  .mission-badge{
+    position:relative;width:84px;height:84px;display:flex;align-items:center;justify-content:center;
+  }
+  .mission-badge svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
+  .mission-badge .ring-bg{fill:none;stroke:var(--surface-alt);stroke-width:6;}
+  .mission-badge .ring-fill{fill:none;stroke:var(--laguna);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .7s ease;}
+  .mission-icon-wrap{
+    width:60px;height:60px;border-radius:50%;background:var(--surface-alt);
+    display:flex;align-items:center;justify-content:center;color:var(--cape-dark);
+  }
+  .mission-icon-wrap svg{width:32px;height:32px;}
+  .mission-card h3{font-size:1.05rem;margin:0;}
+  .mission-tagline{font-size:.82rem;color:var(--ink-soft);margin:0;min-height:2.4em;}
+  .mission-stars{display:flex;gap:3px;}
+  .mission-stars svg{width:16px;height:16px;fill:var(--line);}
+  .mission-stars svg.on{fill:var(--gold);}
+  .mission-score{font-weight:800;font-size:.78rem;color:var(--laguna-dark);}
+  .mission-cta{
+    margin-top:4px;font-weight:800;font-size:.82rem;color:var(--surface);
+    background:var(--cape);padding:8px 18px;border-radius:99px;
+  }
+  .mission-card.done .mission-cta{background:var(--leaf);}
+
+  /* ============ BUTTONS ============ */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-weight:800;font-size:.95rem;padding:12px 24px;border-radius:99px;
+    border:2px solid transparent;cursor:pointer;transition:transform .15s ease, filter .15s ease;
+    background:var(--cape);color:#fff;
+  }
+  .btn:hover{filter:brightness(1.06);transform:translateY(-2px);}
+  .btn:active{transform:translateY(0);}
+  .btn svg{width:18px;height:18px;}
+  .btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line);}
+  .btn.ghost{background:transparent;color:var(--ink-soft);border-color:var(--line);}
+  .btn.laguna{background:var(--laguna);}
+  .btn.gold{background:var(--gold);color:var(--ink);}
+  .btn.leaf{background:var(--leaf);}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none !important;}
+  .btn-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px;}
+
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--ink-soft);
+    font-weight:800;font-size:.88rem;cursor:pointer;padding:14px 0 0;
+  }
+  .back-link svg{width:16px;height:16px;}
+  .back-link:hover{color:var(--cape-dark);}
+
+  /* ============ ACTIVITY SHELL ============ */
+  .activity-head{text-align:center;margin:6px 0 26px;}
+  .activity-eyebrow{
+    display:inline-flex;align-items:center;gap:6px;color:var(--laguna-dark);font-weight:800;
+    font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;
+  }
+  .activity-head h2{font-size:clamp(1.5rem,2.6vw + .9rem,2.1rem);}
+  .activity-instructions{max-width:560px;margin:0 auto;color:var(--ink-soft);font-weight:600;font-size:.96rem;}
+  .activity-panel{
+    background:var(--surface);border:2px solid var(--line);border-radius:24px;
+    padding:26px;box-shadow:0 8px 0 var(--line);
+  }
+  .progress-dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px;flex-wrap:wrap;}
+  .progress-dots span{width:11px;height:11px;border-radius:50%;background:var(--surface-alt);border:1.5px solid var(--line);}
+  .progress-dots span.dot-current{background:var(--laguna);border-color:var(--laguna-dark);}
+  .progress-dots span.dot-correct{background:var(--leaf);border-color:var(--leaf-dark);}
+  .progress-dots span.dot-wrong{background:var(--danger);border-color:var(--cape-dark);}
+
+  .result-box{
+    text-align:center;padding:20px;border-radius:18px;background:var(--surface-alt);
+    border:2px dashed var(--laguna);margin-top:18px;
+  }
+  .result-box .big-score{font-family:'Fredoka';font-size:2.4rem;color:var(--laguna-dark);}
+  .result-box p{margin:0;color:var(--ink-soft);font-weight:700;}
+
+  /* ---- Trivia ---- */
+  .trivia-q{font-size:1.15rem;font-weight:800;text-align:center;margin-bottom:20px;}
+  .trivia-opts{display:grid;gap:12px;max-width:560px;margin:0 auto;}
+  .opt-btn{
+    text-align:left;padding:14px 18px;border-radius:16px;border:2px solid var(--line);
+    background:var(--surface-alt);cursor:pointer;font-weight:700;font-size:.98rem;color:var(--ink);
+    display:flex;gap:10px;align-items:center;transition:transform .12s ease, border-color .12s ease;
+  }
+  .opt-btn .letter{
+    flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--surface);
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--laguna-dark);border:1.5px solid var(--line);
+  }
+  .opt-btn:hover:not([disabled]){transform:translateX(3px);border-color:var(--laguna);}
+  .opt-btn.correct{background:color-mix(in srgb, var(--success) 22%, var(--surface));border-color:var(--success);}
+  .opt-btn.wrong{background:color-mix(in srgb, var(--danger) 20%, var(--surface));border-color:var(--danger);}
+  .opt-btn[disabled]{cursor:default;}
+
+  /* ---- Ahorcado ---- */
+  .rescue-wrap{display:flex;flex-wrap:wrap;gap:26px;align-items:center;justify-content:center;margin-bottom:22px;}
+  .rescue-ring{position:relative;width:150px;height:150px;flex:0 0 auto;}
+  .rescue-ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+  .rescue-ring .track{fill:none;stroke:var(--surface-alt);stroke-width:10;}
+  .rescue-ring .fill{fill:none;stroke:var(--danger);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s ease;}
+  .rescue-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.6rem;}
+  .rescue-info{flex:1;min-width:220px;}
+  .rescue-hint{font-weight:700;color:var(--ink-soft);margin-bottom:6px;}
+  .rescue-word{
+    display:flex;gap:8px;flex-wrap:wrap;font-family:'Fredoka';font-size:1.6rem;letter-spacing:.06em;margin:10px 0;
+  }
+  .letter-box{
+    width:32px;height:42px;border-bottom:3px solid var(--ink);display:flex;align-items:center;justify-content:center;
+    text-transform:uppercase;
+  }
+  .rescue-lives{font-weight:800;color:var(--danger);font-size:.85rem;}
+  .keyboard{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:640px;margin:0 auto;}
+  .key-btn{
+    width:38px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--surface-alt);
+    font-weight:800;cursor:pointer;color:var(--ink);
+  }
+  .key-btn:hover:not([disabled]){border-color:var(--laguna);}
+  .key-btn.used-good{background:color-mix(in srgb, var(--success) 30%, var(--surface));border-color:var(--success);}
+  .key-btn.used-bad{background:color-mix(in srgb, var(--danger) 24%, var(--surface));border-color:var(--danger);}
+  .key-btn[disabled]{cursor:default;opacity:.55;}
+  .word-status{text-align:center;font-weight:800;margin-top:14px;min-height:1.4em;}
+  .word-status.ok{color:var(--success);}
+  .word-status.fail{color:var(--danger);}
+
+  /* ---- Memoria ---- */
+  .memo-stats{display:flex;justify-content:center;gap:22px;font-weight:800;color:var(--ink-soft);margin-bottom:16px;font-size:.88rem;}
+  .memo-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:560px;margin:0 auto;
+  }
+  @media (max-width:480px){.memo-grid{grid-template-columns:repeat(3,1fr);}}
+  .memo-card{
+    aspect-ratio:3/4;border-radius:14px;cursor:pointer;position:relative;
+    perspective:600px;
+  }
+  .memo-card-inner{
+    position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d;
+  }
+  .memo-card.flipped .memo-card-inner{transform:rotateY(180deg);}
+  .memo-face{
+    position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    backface-visibility:hidden;border:2px solid var(--line);padding:4px;text-align:center;
+  }
+  .memo-back{background:var(--laguna);color:#fff;font-family:'Fredoka';font-size:1.5rem;}
+  .memo-front{background:var(--surface-alt);transform:rotateY(180deg);font-weight:800;font-size:.72rem;gap:4px;color:var(--ink);}
+  .memo-front .emo{font-size:1.5rem;}
+  .memo-card.matched .memo-front{background:color-mix(in srgb, var(--success) 30%, var(--surface));border-color:var(--success);}
+  .memo-card.matched{cursor:default;}
+
+  /* ---- Secuencia ---- */
+  .timeline-strip{
+    display:flex;gap:8px;flex-wrap:wrap;min-height:56px;justify-content:center;
+    background:var(--surface-alt);border:2px dashed var(--line);border-radius:16px;padding:10px;margin-bottom:20px;
+  }
+  .timeline-chip{
+    display:flex;align-items:center;gap:6px;background:var(--surface);border:2px solid var(--laguna);
+    border-radius:99px;padding:5px 12px;font-size:.78rem;font-weight:800;color:var(--laguna-dark);
+  }
+  .timeline-chip.chip-correct{border-color:var(--success);color:var(--success);}
+  .timeline-chip.chip-wrong{border-color:var(--danger);color:var(--danger);}
+  .seq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;}
+  .seq-card{
+    position:relative;background:var(--surface-alt);border:2px solid var(--line);border-radius:16px;padding:16px 14px;
+    cursor:pointer;font-weight:700;font-size:.92rem;min-height:76px;display:flex;align-items:center;
+    transition:transform .15s ease, opacity .2s ease;
+  }
+  .seq-card:hover:not(.seq-used){border-color:var(--laguna);transform:translateY(-2px);}
+  .seq-card.seq-used{opacity:.35;cursor:default;}
+  .seq-num{
+    position:absolute;top:-10px;left:-10px;width:26px;height:26px;border-radius:50%;background:var(--cape);
+    color:#fff;font-family:'Fredoka';display:flex;align-items:center;justify-content:center;font-size:.85rem;
+  }
+
+  /* ---- Semaforo ---- */
+  .semaforo-card{
+    max-width:480px;margin:0 auto 22px;background:var(--surface-alt);border:2px solid var(--line);
+    border-radius:20px;padding:28px 22px;text-align:center;font-size:1.15rem;font-weight:800;min-height:110px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .semaforo-choices{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+  .choice-btn{
+    flex:1;min-width:150px;max-width:220px;padding:16px;border-radius:18px;border:2px solid var(--line);
+    font-weight:800;font-size:1rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .choice-btn.si{background:color-mix(in srgb, var(--success) 16%, var(--surface));color:var(--success);}
+  .choice-btn.no{background:color-mix(in srgb, var(--danger) 14%, var(--surface));color:var(--danger);}
+  .choice-btn svg{width:26px;height:26px;}
+  .choice-btn[disabled]{opacity:.5;cursor:default;}
+  .feedback-note{text-align:center;font-weight:700;margin-top:16px;min-height:1.6em;color:var(--ink-soft);}
+
+  /* ============ REWARD / CERTIFICATE ============ */
+  .reward-hero{text-align:center;padding:10px 0 26px;}
+  .reward-trophy{width:120px;height:120px;margin:0 auto 12px;color:var(--gold);}
+  .cert{
+    background:var(--surface);border:3px solid var(--gold-dark);border-radius:24px;
+    padding:38px 30px;max-width:640px;margin:0 auto;text-align:center;position:relative;
+    box-shadow:0 10px 0 var(--gold);
+  }
+  .cert-eyebrow{font-family:'Fredoka';color:var(--laguna-dark);letter-spacing:.1em;text-transform:uppercase;font-size:.8rem;font-weight:600;}
+  .cert h2{font-size:1.7rem;margin-top:6px;}
+  .cert-name-input{
+    font-family:'Caveat';font-size:2rem;text-align:center;border:none;border-bottom:3px solid var(--laguna);
+    background:transparent;color:var(--ink);width:80%;max-width:360px;margin:10px 0 16px;padding:4px 8px;
+  }
+  .cert-body{font-size:1rem;color:var(--ink-soft);max-width:480px;margin:0 auto 14px;}
+  .cert-points{
+    display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--ink);
+    font-family:'Fredoka';font-weight:600;font-size:1.1rem;padding:10px 22px;border-radius:99px;margin:10px 0 18px;
+  }
+  .cert-points svg{width:22px;height:22px;}
+  .cert-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:16px;border-top:2px dashed var(--line);font-size:.85rem;color:var(--ink-soft);text-align:left;}
+  .cert-meta b{color:var(--ink);}
+  .mission-summary{margin:22px auto 0;max-width:480px;text-align:left;display:grid;gap:8px;}
+  .mission-summary-row{display:flex;justify-content:space-between;font-size:.88rem;font-weight:700;background:var(--surface-alt);padding:8px 14px;border-radius:10px;}
+  .mission-summary-row span.val{color:var(--laguna-dark);}
+  .not-yet-box{max-width:520px;margin:0 auto;text-align:center;background:var(--surface-alt);border:2px dashed var(--line);border-radius:18px;padding:26px;}
+
+  /* ============ TOAST / CONFETTI ============ */
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,120%);
+    background:var(--ink);color:var(--paper);padding:12px 22px;border-radius:99px;font-weight:800;
+    box-shadow:0 8px 20px var(--shadow);z-index:100;transition:transform .35s ease;font-size:.9rem;
+    max-width:90vw;text-align:center;
+  }
+  #toast.show{transform:translate(-50%,0);}
+  #confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:90;}
+
+  .reset-zone{margin-top:60px;text-align:center;}
+  .confirm-box{
+    max-width:420px;margin:14px auto 0;background:var(--surface-alt);border:2px solid var(--danger);
+    border-radius:16px;padding:18px;display:none;
+  }
+  .confirm-box.show{display:block;}
+  .confirm-box p{font-weight:700;margin-bottom:12px;}
+
+  footer.credits{
+    text-align:center;margin-top:50px;padding-top:22px;border-top:2px solid var(--line);
+    color:var(--ink-soft);font-size:.8rem;line-height:1.8;
+  }
+
+  @media print{
+    #hud, .hero-scene, .map-title, .map-sub, .mission-grid, .goal-note, .back-link, .reset-zone, footer.credits, #screen-reward .reward-hero > p, .cert ~ .btn-row, .btn-row{display:none !important;}
+    body{background:#fff;}
+    #screen-reward.active .cert{display:block;box-shadow:none;border-width:2px;}
+  }
+</style>
+
+<!-- ============ ICON SPRITES ============ -->
+<svg class="visually-hidden" aria-hidden="true">
+  <defs>
+    <symbol id="ic-mask" viewBox="0 0 24 24"><path d="M2 9c2-2 6-3 10-3s8 1 10 3c0 6-4 10-10 10S2 15 2 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="10" r="1.6" fill="currentColor"/><circle cx="16" cy="10" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11l9 9M17 17l2.4 2.4M14.5 14.5l2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="ic-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="2.5" width="12" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="ic-path" viewBox="0 0 24 24"><path d="M3 19c4-8 6 6 10-2 2-4 4-4 8-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.5 3.5"/><circle cx="3" cy="19" r="1.8" fill="currentColor"/><path d="M21 9l-3 4h6z" fill="currentColor"/></symbol>
+    <symbol id="ic-heart-ring" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0V4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 5H4.5A2.5 2.5 0 0 0 5 10M17 5h2.5A2.5 2.5 0 0 1 19 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 13v4M9 20h6M9.5 20c0-2 1-2.5 2.5-3 1.5.5 2.5 1 2.5 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7L6 21l1.6-7L2.2 9.2l7.1-.6L12 2z"/></symbol>
+    <symbol id="ic-cape" viewBox="0 0 24 24"><path d="M6 3c1 3-1 6 0 9 2 2 10 2 12 0 1-3-1-6 0-9-3 2-9 2-12 0z" fill="currentColor"/><circle cx="12" cy="6" r="3.4" fill="currentColor"/></symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.4M12 19.6V22M4.2 12H2M22 12h-2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></g></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><path d="M4 12l5 5 11-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="ic-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.6-5.7M20 12a8 8 0 0 1-13.6 5.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M17 3v4h-4M7 21v-4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18h12v3H6zM4 9h16v7H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-map" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ HUD ============ -->
+<div id="hud">
+  <div class="hud-brand"><svg><use href="#ic-cape"/></svg><span>Súper Reconciliación</span></div>
+  <div class="hud-spacer"></div>
+  <div class="hud-power">
+    <div class="hud-bar-wrap">
+      <span class="hud-bar-label">Nivel de poder</span>
+      <div class="hud-bar"><div class="hud-bar-fill" id="hudBarFill"></div><div class="hud-bar-goal" title="Meta: 70%"></div></div>
+    </div>
+    <button class="hud-trophy" id="hudTrophy" type="button" aria-label="Ver recompensa de puntos de poder">
+      <svg><use href="#ic-trophy"/></svg><span id="hudTrophyLabel">0%</span>
+    </button>
+  </div>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema claro u oscuro">
+    <svg id="themeIcon"><use href="#ic-sun"/></svg>
+  </button>
+</div>
+
+<main id="app">
+
+  <!-- ============ HUB ============ -->
+  <section class="screen active" id="screen-hub">
+    <div class="hero-scene">
+      <svg viewBox="0 0 800 260" preserveAspectRatio="none" role="img" aria-label="Paisaje de La Laguna con colinas, agua y cielo">
+        <rect x="0" y="0" width="800" height="260" fill="var(--sky)"/>
+        <g class="stars">
+          <circle class="star" cx="60" cy="30" r="1.6"/><circle class="star" cx="130" cy="60" r="1.2"/>
+          <circle class="star" cx="220" cy="24" r="1.4"/><circle class="star" cx="340" cy="50" r="1.6"/>
+          <circle class="star" cx="470" cy="20" r="1.2"/><circle class="star" cx="600" cy="45" r="1.5"/>
+          <circle class="star" cx="700" cy="26" r="1.3"/><circle class="star" cx="760" cy="60" r="1.4"/>
+        </g>
+        <circle class="sun-moon" cx="690" cy="55" r="26"/>
+        <path class="hill-far" d="M0,150 Q120,95 260,140 T520,120 T800,150 V260 H0 Z"/>
+        <ellipse class="water" cx="230" cy="205" rx="150" ry="30"/>
+        <path class="hill-mid" d="M0,190 Q160,150 340,185 T800,175 V260 H0 Z"/>
+        <path class="hill-near" d="M0,235 Q220,205 430,232 T800,220 V260 H0 Z"/>
+      </svg>
+      <div class="hero-copy">
+        <span class="eyebrow-badge"><svg style="width:14px;height:14px"><use href="#ic-star"/></svg>Misión de poder</span>
+        <h1>Los Superhéroes de la Reconciliación</h1>
+        <p class="lead">Un juego basado en el cuento de Yolanda Astrid Pino Rúa (Mineducación, colección Cuentos para Conocer y Soñar) para aprender a calmarnos, entendernos y hacer las paces como verdaderos héroes.</p>
+        <div class="teacher-tag"><span>Docente encargado</span><b>Mgtr. Jesús Álvarez Sáez</b></div>
+      </div>
+    </div>
+
+    <p class="goal-note">🌟 Cumple <strong>al menos el 70%</strong> de energía superando las 5 misiones para desbloquear tu recompensa: <strong>10 Puntos de Poder</strong> y tu diploma de héroe.</p>
+
+    <h2 class="map-title">Mapa de misiones</h2>
+    <p class="map-sub">Elige una misión. Puedes jugarlas en cualquier orden y repetirlas para mejorar tu puntaje.</p>
+
+    <div class="mission-grid" id="missionGrid"></div>
+
+    <div class="reset-zone">
+      <button class="btn ghost" id="btnAskReset" type="button"><svg><use href="#ic-refresh"/></svg>Reiniciar aventura</button>
+      <div class="confirm-box" id="confirmResetBox">
+        <p>¿Seguro que quieres borrar todo tu progreso y empezar de nuevo?</p>
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn secondary" id="btnCancelReset" type="button">Cancelar</button>
+          <button class="btn" style="background:var(--danger)" id="btnConfirmReset" type="button">Sí, reiniciar</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="credits">
+      Actividad gamificada inspirada en <em>“Los Superhéroes de la Reconciliación”</em>, texto de Yolanda Astrid Pino Rúa e ilustraciones de Juan José Franco Carmona — Ministerio de Educación Nacional de Colombia, colección Cuentos para Conocer y Soñar.<br>
+      Diseñada para el aula por <b>Mgtr. Jesús Álvarez Sáez</b>.
+    </footer>
+  </section>
+
+  <!-- ============ TRIVIA ============ -->
+  <section class="screen" id="screen-trivia">
+    <button class="back-link" data-back type="button"><svg><use href="#ic-back"/></svg>Volver al mapa</button>
+    <div class="activity-head">
+      <span class="activity-eyebrow"><svg style="width:14px;height:14px"><use href="#ic-mask"/></svg>Misión 1</span>
+      <h2>Portal de la Historia</h2>
+      <p class="activity-instructions">Responde las preguntas sobre el cuento. Elige la opción correcta para avanzar.</p>
+    </div>
+    <div class="activity-panel">
+      <div class="progress-dots" id="triviaDots"></div>
+      <div id="triviaGame"></div>
+    </div>
+  </section>
+
+  <!-- ============ AHORCADO ============ -->
+  <section class="screen" id="screen-ahorcado">
+    <button class="back-link" data-back type="button"><svg><use href="#ic-back"/></svg>Volver al mapa</button>
+    <div class="activity-head">
+      <span class="activity-eyebrow"><svg style="width:14px;height:14px"><use href="#ic-key"/></svg>Misión 2</span>
+      <h2>Rescate de Letras</h2>
+      <p class="activity-instructions">El enemigo mugriento atrapa a tu superhéroe con un anillo de energía. Adivina la palabra letra por letra antes de que el anillo se cierre.</p>
+    </div>
+    <div class="activity-panel">
+      <div class="progress-dots" id="ahorcadoDots"></div>
+      <div id="ahorcadoGame"></div>
+    </div>
+  </section>
+
+  <!-- ============ MEMORIA ============ -->
+  <section class="screen" id="screen-memoria">
+    <button class="back-link" data-back type="button"><svg><use href="#ic-back"/></svg>Volver al mapa</button>
+    <div class="activity-head">
+      <span class="activity-eyebrow"><svg style="width:14px;height:14px"><use href="#ic-cards"/></svg>Misión 3</span>
+      <h2>Memoria de Poder</h2>
+      <p class="activity-instructions">Encuentra las parejas: cada emoción tiene una forma sana de calmarla. Voltea dos cartas a la vez.</p>
+    </div>
+    <div class="activity-panel">
+      <div class="memo-stats" id="memoStats"></div>
+      <div id="memoGame"></div>
+    </div>
+  </section>
+
+  <!-- ============ SECUENCIA ============ -->
+  <section class="screen" id="screen-secuencia">
+    <button class="back-link" data-back type="button"><svg><use href="#ic-back"/></svg>Volver al mapa</button>
+    <div class="activity-head">
+      <span class="activity-eyebrow"><svg style="width:14px;height:14px"><use href="#ic-path"/></svg>Misión 4</span>
+      <h2>Línea del Tiempo Heroica</h2>
+      <p class="activity-instructions">Toca las tarjetas en el orden en que ocurrieron en el cuento, de la 1 a la 6.</p>
+    </div>
+    <div class="activity-panel">
+      <div class="timeline-strip" id="seqTimeline"></div>
+      <div class="seq-grid" id="seqGrid"></div>
+      <div class="btn-row" id="seqActions" style="display:none">
+        <button class="btn secondary" id="btnSeqUndo" type="button">Deshacer</button>
+        <button class="btn laguna" id="btnSeqCheck" type="button" disabled>Verificar orden</button>
+      </div>
+      <div id="seqResult"></div>
+    </div>
+  </section>
+
+  <!-- ============ SEMAFORO ============ -->
+  <section class="screen" id="screen-semaforo">
+    <button class="back-link" data-back type="button"><svg><use href="#ic-back"/></svg>Volver al mapa</button>
+    <div class="activity-head">
+      <span class="activity-eyebrow"><svg style="width:14px;height:14px"><use href="#ic-heart-ring"/></svg>Misión 5</span>
+      <h2>Semáforo de la Calma</h2>
+      <p class="activity-instructions">La rabia es normal, pero no toda reacción ayuda a calmarla. Clasifica cada acción.</p>
+    </div>
+    <div class="activity-panel">
+      <div class="progress-dots" id="semDots"></div>
+      <div id="semGame"></div>
+    </div>
+  </section>
+
+  <!-- ============ REWARD ============ -->
+  <section class="screen" id="screen-reward">
+    <button class="back-link" data-back type="button"><svg><use href="#ic-back"/></svg>Volver al mapa</button>
+    <div id="rewardContent"></div>
+  </section>
+
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     ESTADO GLOBAL
+  ============================================================ */
+  var STORAGE_KEY = "shr_reconciliacion_v1";
+  var GOAL = 70;
+  var MISSIONS = ["trivia","ahorcado","memoria","secuencia","semaforo"];
+  var MISSION_META = {
+    trivia:   {title:"Portal de la Historia", icon:"ic-mask"},
+    ahorcado: {title:"Rescate de Letras", icon:"ic-key"},
+    memoria:  {title:"Memoria de Poder", icon:"ic-cards"},
+    secuencia:{title:"Línea del Tiempo Heroica", icon:"ic-path"},
+    semaforo: {title:"Semáforo de la Calma", icon:"ic-heart-ring"}
+  };
+
+  var state = {
+    name:"",
+    theme:"system",
+    scores:{trivia:0, ahorcado:0, memoria:0, secuencia:0, semaforo:0},
+    attempted:{trivia:false, ahorcado:false, memoria:false, secuencia:false, semaforo:false},
+    unlocked:false
+  };
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed && typeof parsed === "object"){
+          state.name = parsed.name || "";
+          state.theme = parsed.theme || "system";
+          if(parsed.scores) Object.assign(state.scores, parsed.scores);
+          if(parsed.attempted) Object.assign(state.attempted, parsed.attempted);
+          state.unlocked = !!parsed.unlocked;
+        }
+      }
+    }catch(e){ /* almacenamiento no disponible: seguimos con el estado en memoria */ }
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ /* ignorar */ }
+  }
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var tmp=a[i]; a[i]=a[j]; a[j]=tmp;
+    }
+    return a;
+  }
+  function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+  function $(sel, root){ return (root||document).querySelector(sel); }
+  function $all(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+  function el(tag, opts){
+    var e = document.createElement(tag);
+    opts = opts || {};
+    if(opts.cls) e.className = opts.cls;
+    if(opts.text) e.textContent = opts.text;
+    if(opts.html) e.innerHTML = opts.html;
+    if(opts.attrs){ for(var k in opts.attrs){ e.setAttribute(k, opts.attrs[k]); } }
+    return e;
+  }
+
+  /* ============================================================
+     TOAST
+  ============================================================ */
+  var toastTimer=null;
+  function toast(msg){
+    var t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+
+  /* ============================================================
+     TEMA
+  ============================================================ */
+  function applyTheme(){
+    var root = document.documentElement;
+    if(state.theme === "light"){ root.setAttribute("data-theme","light"); }
+    else if(state.theme === "dark"){ root.setAttribute("data-theme","dark"); }
+    else { root.removeAttribute("data-theme"); }
+    var icon = $("#themeIcon");
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var isDark = state.theme === "dark" || (state.theme === "system" && prefersDark);
+    icon.innerHTML = '<use href="#' + (isDark ? "ic-moon" : "ic-sun") + '"/>';
+  }
+  $("#themeToggle").addEventListener("click", function(){
+    state.theme = state.theme === "system" ? "light" : (state.theme === "light" ? "dark" : "system");
+    applyTheme(); saveState();
+    toast(state.theme === "system" ? "Tema: automático" : state.theme === "light" ? "Tema: modo día" : "Tema: modo noche de misión");
+  });
+
+  /* ============================================================
+     NAVEGACIÓN DE PANTALLAS
+  ============================================================ */
+  function showScreen(id){
+    $all(".screen").forEach(function(s){ s.classList.remove("active"); });
+    var target = $("#screen-" + id);
+    if(target){ target.classList.add("active"); window.scrollTo({top:0, behavior:"smooth"}); }
+  }
+  $all("[data-back]").forEach(function(b){ b.addEventListener("click", function(){ showScreen("hub"); }); });
+
+  /* ============================================================
+     PUNTAJES / HUD / MAPA
+  ============================================================ */
+  function overallPct(){
+    var vals = MISSIONS.map(function(k){ return state.scores[k] || 0; });
+    var sum = vals.reduce(function(a,b){ return a+b; }, 0);
+    return Math.round(sum / MISSIONS.length);
+  }
+  function setScore(key, pct){
+    pct = clamp(Math.round(pct), 0, 100);
+    if(!state.attempted[key] || pct > state.scores[key]){ state.scores[key] = pct; }
+    state.attempted[key] = true;
+    saveState();
+    updateHUD();
+    renderMissionMap();
+  }
+
+  function starsFor(pct){
+    if(pct >= 90) return 3;
+    if(pct >= 60) return 2;
+    if(pct > 0) return 1;
+    return 0;
+  }
+
+  function renderMissionMap(){
+    var grid = $("#missionGrid");
+    grid.innerHTML = "";
+    MISSIONS.forEach(function(key){
+      var meta = MISSION_META[key];
+      var pct = state.scores[key] || 0;
+      var attempted = state.attempted[key];
+      var stars = starsFor(pct);
+      var circumference = 2 * Math.PI * 38;
+      var offset = circumference * (1 - pct/100);
+
+      var card = el("div", {cls:"mission-card" + (attempted && pct>=60 ? " done" : "")});
+      card.setAttribute("role","button");
+      card.setAttribute("tabindex","0");
+      card.setAttribute("aria-label", meta.title + (attempted ? (", puntaje " + pct + " por ciento") : ", sin comenzar"));
+
+      var badge = el("div", {cls:"mission-badge"});
+      badge.innerHTML =
+        '<svg class="ring" viewBox="0 0 84 84">' +
+          '<circle class="ring-bg" cx="42" cy="42" r="38"/>' +
+          '<circle class="ring-fill" cx="42" cy="42" r="38" stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '"/>' +
+        '</svg>' +
+        '<div class="mission-icon-wrap"><svg><use href="#' + meta.icon + '"/></svg></div>';
+      card.appendChild(badge);
+      card.appendChild(el("h3", {text: meta.title}));
+
+      var tagline = {
+        trivia:"Preguntas sobre el cuento",
+        ahorcado:"Adivina la palabra a tiempo",
+        memoria:"Encuentra las parejas",
+        secuencia:"Ordena lo que pasó",
+        semaforo:"¿Ayuda o no ayuda a calmarme?"
+      }[key];
+      card.appendChild(el("p", {cls:"mission-tagline", text: tagline}));
+
+      var starsWrap = el("div", {cls:"mission-stars"});
+      for(var i=1;i<=3;i++){
+        var s = document.createElementNS("http://www.w3.org/2000/svg","svg");
+        s.setAttribute("viewBox","0 0 24 24");
+        if(i<=stars) s.setAttribute("class","on");
+        var use = document.createElementNS("http://www.w3.org/2000/svg","use");
+        use.setAttribute("href","#ic-star");
+        s.appendChild(use);
+        starsWrap.appendChild(s);
+      }
+      card.appendChild(starsWrap);
+
+      if(attempted){ card.appendChild(el("div", {cls:"mission-score", text: pct + "% de energía"})); }
+      card.appendChild(el("div", {cls:"mission-cta", text: attempted ? "Jugar de nuevo" : "¡Iniciar misión!"}));
+
+      card.addEventListener("click", function(k){ return function(){ openMission(k); }; }(key));
+      card.addEventListener("keydown", function(k){ return function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openMission(k); } }; }(key));
+
+      grid.appendChild(card);
+    });
+  }
+
+  function openMission(key){
+    showScreen(key);
+    if(key === "trivia") Trivia.start();
+    if(key === "ahorcado") Ahorcado.start();
+    if(key === "memoria") Memoria.start();
+    if(key === "secuencia") Secuencia.start();
+    if(key === "semaforo") Semaforo.start();
+  }
+
+  function updateHUD(){
+    var pct = overallPct();
+    if(pct >= GOAL && !state.unlocked){
+      unlockReward();
+    }
+    $("#hudBarFill").style.width = pct + "%";
+    var trophy = $("#hudTrophy");
+    var label = $("#hudTrophyLabel");
+    if(state.unlocked){
+      trophy.classList.add("is-unlocked");
+      label.textContent = "10/10";
+    } else {
+      trophy.classList.remove("is-unlocked");
+      label.textContent = pct + "%";
+    }
+  }
+
+  $("#hudTrophy").addEventListener("click", function(){
+    showScreen("reward");
+    renderReward();
+  });
+
+  /* ============================================================
+     RECOMPENSA / CERTIFICADO
+  ============================================================ */
+  function unlockReward(){
+    state.unlocked = true;
+    saveState();
+    launchConfetti();
+    toast("¡Desbloqueaste 10 Puntos de Poder!");
+  }
+
+  function renderReward(){
+    var wrap = $("#rewardContent");
+    var pct = overallPct();
+    if(!state.unlocked){
+      wrap.innerHTML = "";
+      var box = el("div", {cls:"reward-hero"});
+      box.innerHTML =
+        '<svg class="reward-trophy" style="opacity:.35"><use href="#ic-trophy"/></svg>' +
+        '<h2>Tu recompensa aún está protegida</h2>';
+      wrap.appendChild(box);
+      var nb = el("div", {cls:"not-yet-box"});
+      nb.innerHTML = '<p><strong>Nivel de poder actual: ' + pct + '%</strong></p><p>Consigue el ' + GOAL + '% jugando y superando tus 5 misiones para desbloquear los <strong>10 Puntos de Poder</strong> y tu diploma de héroe.</p>';
+      wrap.appendChild(nb);
+      var row = el("div", {cls:"btn-row"});
+      var b = el("button", {cls:"btn laguna", text:"Ir al mapa de misiones"});
+      b.addEventListener("click", function(){ showScreen("hub"); });
+      row.appendChild(b);
+      wrap.appendChild(row);
+      return;
+    }
+
+    var today = new Date();
+    var fecha;
+    try{
+      fecha = today.toLocaleDateString("es-CO", {day:"numeric", month:"long", year:"numeric"});
+    }catch(e){ fecha = today.toLocaleDateString(); }
+
+    wrap.innerHTML = "";
+    var hero = el("div", {cls:"reward-hero"});
+    hero.innerHTML =
+      '<svg class="reward-trophy"><use href="#ic-trophy"/></svg>' +
+      '<h2>¡Eres un Superhéroe de la Reconciliación!</h2>' +
+      '<p>Superaste el ' + pct + '% de la aventura. Los adultos tienen mucho que aprender de ti.</p>';
+    wrap.appendChild(hero);
+
+    var cert = el("div", {cls:"cert"});
+    cert.innerHTML =
+      '<div class="cert-eyebrow">Diploma de Reconciliación</div>' +
+      '<h2>Este diploma certifica que</h2>' +
+      '<input type="text" class="cert-name-input" id="certName" placeholder="Escribe tu nombre aquí" maxlength="40">' +
+      '<p class="cert-body">demostró valentía y corazón para resolver conflictos, calmar sus emociones y hacer las paces como un verdadero héroe de la reconciliación.</p>' +
+      '<div class="cert-points"><svg><use href="#ic-star"/></svg>10 Puntos de Poder otorgados</div>' +
+      '<div class="cert-meta"><div>Fecha<br><b>' + fecha + '</b></div><div>Docente encargado<br><b>Mgtr. Jesús Álvarez Sáez</b></div></div>' +
+      '<div class="mission-summary" id="certSummary"></div>';
+    wrap.appendChild(cert);
+
+    var summary = $("#certSummary", cert);
+    MISSIONS.forEach(function(key){
+      var row = el("div", {cls:"mission-summary-row"});
+      row.innerHTML = '<span>' + MISSION_META[key].title + '</span><span class="val">' + (state.scores[key]||0) + '%</span>';
+      summary.appendChild(row);
+    });
+
+    var nameInput = $("#certName", cert);
+    nameInput.value = state.name || "";
+    nameInput.addEventListener("input", function(){ state.name = nameInput.value; saveState(); });
+
+    var row = el("div", {cls:"btn-row"});
+    var bPrint = el("button", {cls:"btn gold"});
+    bPrint.innerHTML = '<svg><use href="#ic-print"/></svg>Imprimir diploma';
+    bPrint.addEventListener("click", function(){ try{ window.print(); }catch(e){ toast("La impresión no está disponible aquí."); } });
+    var bMap = el("button", {cls:"btn secondary"});
+    bMap.innerHTML = '<svg><use href="#ic-map"/></svg>Volver al mapa';
+    bMap.addEventListener("click", function(){ showScreen("hub"); });
+    row.appendChild(bPrint); row.appendChild(bMap);
+    wrap.appendChild(row);
+  }
+
+  /* ============================================================
+     REINICIAR
+  ============================================================ */
+  $("#btnAskReset").addEventListener("click", function(){ $("#confirmResetBox").classList.add("show"); });
+  $("#btnCancelReset").addEventListener("click", function(){ $("#confirmResetBox").classList.remove("show"); });
+  $("#btnConfirmReset").addEventListener("click", function(){
+    state.scores = {trivia:0, ahorcado:0, memoria:0, secuencia:0, semaforo:0};
+    state.attempted = {trivia:false, ahorcado:false, memoria:false, secuencia:false, semaforo:false};
+    state.unlocked = false;
+    state.name = "";
+    saveState();
+    $("#confirmResetBox").classList.remove("show");
+    updateHUD(); renderMissionMap();
+    toast("Tu aventura se reinició. ¡Un nuevo héroe puede empezar!");
+    Trivia.reset(); Ahorcado.reset(); Memoria.reset(); Secuencia.reset(); Semaforo.reset();
+  });
+
+  /* ============================================================
+     CONFETI
+  ============================================================ */
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function launchConfetti(){
+    if(reduceMotion) return;
+    var canvas = $("#confetti-canvas");
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width = window.innerWidth;
+    var H = canvas.height = window.innerHeight;
+    var colors = ["#E23E37","#F0AC2E","#1F8C88","#2F8C58","#F3EEDD"];
+    var pieces = [];
+    for(var i=0;i<130;i++){
+      pieces.push({
+        x: Math.random()*W, y: -20 - Math.random()*H*0.5,
+        w: 6+Math.random()*6, h: 8+Math.random()*8,
+        vy: 2+Math.random()*3, vx: -1.5+Math.random()*3,
+        rot: Math.random()*Math.PI, vr: -0.2+Math.random()*0.4,
+        color: colors[Math.floor(Math.random()*colors.length)]
+      });
+    }
+    var frames = 0, maxFrames = 220;
+    function tick(){
+      frames++;
+      ctx.clearRect(0,0,W,H);
+      pieces.forEach(function(p){
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      if(frames < maxFrames){ requestAnimationFrame(tick); }
+      else { ctx.clearRect(0,0,W,H); }
+    }
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener("resize", function(){
+    var canvas = $("#confetti-canvas");
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  });
+
+  /* ============================================================
+     MISIÓN 1: TRIVIA
+  ============================================================ */
+  var TRIVIA_BANK = [
+    {q:"¿Quién es Pedro para el niño de la historia?", opts:["Su primo lejano","Su mejor amigo, hijo de doña Leticia","Su vecino desconocido","Su maestro de escuela"], correct:1},
+    {q:"¿En qué trabajan juntas la mamá del niño y doña Leticia?", opts:["En una tienda","En un cultivo de cebolla","En una escuela","En un hospital"], correct:1},
+    {q:"¿Cuál era el juego preferido de los dos niños?", opts:["Jugar fútbol","Saltar lazo","Jugar a los superhéroes","Las canicas"], correct:2},
+    {q:"¿Por qué se enojaron las mamás ese día?", opts:["Porque los niños ensuciaron la ropa","Porque pensaron que los niños peleaban de verdad","Porque llegaron tarde a casa","Porque perdieron el almuerzo"], correct:1},
+    {q:"¿Qué hicieron los niños para ayudar a sus mamás a reconciliarse?", opts:["Les escribieron una carta","Les compraron un regalo","Dibujaron en la tierra a las mamás tomadas de la mano","Se escondieron hasta que se les pasara"], correct:2},
+    {q:"¿Qué le pidió el niño a su mamá cuando por fin estaban las cuatro personas juntas?", opts:["Que le comprara un helado","Que le contara la historia del día en que nació","Que jugaran fútbol","Que llamara a Pedro"], correct:1}
+  ];
+
+  var Trivia = (function(){
+    var order = [], idx = 0, correctCount = 0, started=false;
+
+    function start(){
+      order = shuffle(TRIVIA_BANK.map(function(q,i){ return i; })).slice(0,5);
+      idx = 0; correctCount = 0; started = true;
+      renderDots(); renderQuestion();
+    }
+    function reset(){ started=false; idx=0; correctCount=0; }
+
+    function renderDots(){
+      var wrap = $("#triviaDots"); wrap.innerHTML = "";
+      order.forEach(function(_, i){
+        var d = el("span");
+        if(i < idx) d.className = "dot-correct-placeholder";
+        wrap.appendChild(d);
+      });
+      updateDots();
+    }
+    function updateDots(){
+      var dots = $all("#triviaDots span");
+      dots.forEach(function(d,i){
+        d.className = i < idx ? "dot-correct" : (i===idx ? "dot-current" : "");
+      });
+    }
+
+    function renderQuestion(){
+      updateDots();
+      var host = $("#triviaGame");
+      if(idx >= order.length){ return renderSummary(); }
+      var item = TRIVIA_BANK[order[idx]];
+      var optIdx = shuffle(item.opts.map(function(_,i){return i;}));
+      host.innerHTML = "";
+      host.appendChild(el("p", {cls:"trivia-q", text:"Pregunta " + (idx+1) + " de " + order.length + ": " + item.q}));
+      var optsWrap = el("div", {cls:"trivia-opts"});
+      var letters = ["A","B","C","D"];
+      optIdx.forEach(function(oi, pos){
+        var btn = el("button", {cls:"opt-btn", attrs:{type:"button"}});
+        btn.innerHTML = '<span class="letter">' + letters[pos] + '</span><span>' + item.opts[oi] + '</span>';
+        btn.addEventListener("click", function(){ answer(oi, item.correct, optsWrap); });
+        optsWrap.appendChild(btn);
+      });
+      host.appendChild(optsWrap);
+    }
+
+    function answer(chosen, correct, optsWrap){
+      $all(".opt-btn", optsWrap).forEach(function(b){ b.setAttribute("disabled","true"); });
+      var buttons = $all(".opt-btn", optsWrap);
+      buttons.forEach(function(b){
+        var txt = b.querySelector("span:last-child").textContent;
+        if(txt === TRIVIA_BANK[order[idx]].opts[correct]) b.classList.add("correct");
+      });
+      if(chosen === correct){ correctCount++; }
+      else {
+        buttons.forEach(function(b){
+          var txt = b.querySelector("span:last-child").textContent;
+          if(txt === TRIVIA_BANK[order[idx]].opts[chosen]) b.classList.add("wrong");
+        });
+      }
+      var next = el("div", {cls:"btn-row"});
+      var nb = el("button", {cls:"btn laguna", text: idx < order.length-1 ? "Siguiente pregunta" : "Ver resultado"});
+      nb.addEventListener("click", function(){ idx++; renderQuestion(); });
+      next.appendChild(nb);
+      $("#triviaGame").appendChild(next);
+    }
+
+    function renderSummary(){
+      updateDots();
+      var pct = Math.round(correctCount/order.length*100);
+      setScore("trivia", pct);
+      var host = $("#triviaGame");
+      host.innerHTML = "";
+      var box = el("div", {cls:"result-box"});
+      box.innerHTML = '<div class="big-score">' + correctCount + '/' + order.length + '</div><p>¡Acertaste el ' + pct + '% de las preguntas!</p>';
+      host.appendChild(box);
+      var row = el("div", {cls:"btn-row"});
+      var again = el("button", {cls:"btn secondary"}); again.innerHTML = '<svg><use href="#ic-refresh"/></svg>Jugar de nuevo';
+      again.addEventListener("click", start);
+      var back = el("button", {cls:"btn laguna"}); back.innerHTML = '<svg><use href="#ic-map"/></svg>Volver al mapa';
+      back.addEventListener("click", function(){ showScreen("hub"); });
+      row.appendChild(again); row.appendChild(back);
+      host.appendChild(row);
+    }
+
+    return {start:start, reset:reset};
+  })();
+
+  /* ============================================================
+     MISIÓN 2: AHORCADO (RESCATE DE LETRAS)
+  ============================================================ */
+  var WORD_POOL = [
+    {w:"RECONCILIACION", hint:"Volver a estar en paz después de una pelea"},
+    {w:"AMISTAD", hint:"Lo que une al niño y a Pedro"},
+    {w:"PERDON", hint:"Palabra mágica para sanar una pelea"},
+    {w:"CALMA", hint:"Lo contrario de la rabia"},
+    {w:"ABRAZO", cls:null, hint:"Gesto que damos a un árbol o a una amiga para sentirnos mejor"},
+    {w:"CEBOLLA", hint:"Lo que cultivan mamá y doña Leticia"},
+    {w:"SUPERHEROES", hint:"Lo que jugaban ser el niño y Pedro"},
+    {w:"RESPIRAR", hint:"Lo que hacemos lento y profundo para calmarnos"}
+  ];
+  var ALPHABET = "A B C D E F G H I J K L M N Ñ O P Q R S T U V W X Y Z".split(" ");
+  var MAX_WRONG = 6;
+
+  var Ahorcado = (function(){
+    var words = [], wIdx = 0, guessed = [], wrong = 0, solvedCount = 0, wordFinished=false;
+
+    function start(){
+      words = shuffle(WORD_POOL).slice(0,5);
+      wIdx = 0; solvedCount = 0;
+      renderDots();
+      loadWord();
+    }
+    function reset(){ wIdx=0; solvedCount=0; }
+
+    function renderDots(){
+      var wrap = $("#ahorcadoDots"); wrap.innerHTML = "";
+      words.forEach(function(){ wrap.appendChild(el("span")); });
+      updateDots();
+    }
+    function updateDots(statusArr){
+      var dots = $all("#ahorcadoDots span");
+      dots.forEach(function(d,i){
+        d.className = i < wIdx ? (wordFor(i)==="ok"?"dot-correct":"dot-wrong") : (i===wIdx ? "dot-current" : "");
+      });
+    }
+    var results = [];
+    function wordFor(i){ return results[i]; }
+
+    function loadWord(){
+      if(wIdx >= words.length){ return finish(); }
+      guessed = []; wrong = 0; wordFinished=false;
+      updateDots();
+      renderGame();
+    }
+
+    function currentWord(){ return words[wIdx].w; }
+
+    function renderGame(){
+      var host = $("#ahorcadoGame");
+      host.innerHTML = "";
+      var wrap = el("div", {cls:"rescue-wrap"});
+
+      var circumference = 2*Math.PI*64;
+      var offset = circumference * (1 - wrong/MAX_WRONG);
+      var ring = el("div", {cls:"rescue-ring"});
+      var face = wrong>=MAX_WRONG ? "😵" : wrong>=4 ? "😟" : wrong>=2 ? "😐" : "😊";
+      ring.innerHTML =
+        '<svg viewBox="0 0 148 148"><circle class="track" cx="74" cy="74" r="64"/><circle class="fill" cx="74" cy="74" r="64" stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '"/></svg>' +
+        '<div class="rescue-face">' + face + '</div>';
+      wrap.appendChild(ring);
+
+      var info = el("div", {cls:"rescue-info"});
+      info.appendChild(el("p", {cls:"rescue-hint", text:"💡 Pista: " + words[wIdx].hint}));
+      var wordWrap = el("div", {cls:"rescue-word"});
+      currentWord().split("").forEach(function(ch){
+        var box = el("div", {cls:"letter-box", text: guessed.indexOf(ch) > -1 ? ch : ""});
+        wordWrap.appendChild(box);
+      });
+      info.appendChild(wordWrap);
+      info.appendChild(el("div", {cls:"rescue-lives", text: (MAX_WRONG-wrong) + " intento(s) antes de que el anillo se cierre"}));
+      wrap.appendChild(info);
+      host.appendChild(wrap);
+
+      var kb = el("div", {cls:"keyboard"});
+      ALPHABET.forEach(function(letter){
+        var btn = el("button", {cls:"key-btn", text:letter, attrs:{type:"button"}});
+        if(guessed.indexOf(letter) > -1){
+          btn.setAttribute("disabled","true");
+          btn.classList.add(currentWord().indexOf(letter) > -1 ? "used-good" : "used-bad");
+        }
+        btn.addEventListener("click", function(){ guessLetter(letter); });
+        kb.appendChild(btn);
+      });
+      host.appendChild(kb);
+
+      host.appendChild(el("div", {cls:"word-status", attrs:{id:"wordStatus"}}));
+    }
+
+    function guessLetter(letter){
+      if(wordFinished || guessed.indexOf(letter) > -1) return;
+      guessed.push(letter);
+      if(currentWord().indexOf(letter) === -1){ wrong++; }
+      var allRevealed = currentWord().split("").every(function(ch){ return guessed.indexOf(ch) > -1; });
+      if(allRevealed){
+        wordFinished = true; solvedCount++; results[wIdx] = "ok";
+        renderGame();
+        $("#wordStatus").textContent = "¡Rescatado! Palabra completa: " + currentWord();
+        $("#wordStatus").classList.add("ok");
+        advanceSoon();
+      } else if(wrong >= MAX_WRONG){
+        wordFinished = true; results[wIdx] = "fail";
+        renderGame();
+        $("#wordStatus").textContent = "El anillo se cerró. La palabra era: " + currentWord();
+        $("#wordStatus").classList.add("fail");
+        advanceSoon();
+      } else {
+        renderGame();
+      }
+    }
+
+    function advanceSoon(){
+      var host = $("#ahorcadoGame");
+      var row = el("div", {cls:"btn-row"});
+      var nb = el("button", {cls:"btn laguna", text: wIdx < words.length-1 ? "Siguiente palabra" : "Ver resultado final"});
+      nb.addEventListener("click", function(){ wIdx++; loadWord(); });
+      row.appendChild(nb);
+      host.appendChild(row);
+    }
+
+    function finish(){
+      updateDots();
+      var pct = Math.round(solvedCount/words.length*100);
+      setScore("ahorcado", pct);
+      var host = $("#ahorcadoGame");
+      host.innerHTML = "";
+      var box = el("div", {cls:"result-box"});
+      box.innerHTML = '<div class="big-score">' + solvedCount + '/' + words.length + '</div><p>Rescataste el ' + pct + '% de las palabras.</p>';
+      host.appendChild(box);
+      var row = el("div", {cls:"btn-row"});
+      var again = el("button", {cls:"btn secondary"}); again.innerHTML = '<svg><use href="#ic-refresh"/></svg>Jugar de nuevo';
+      again.addEventListener("click", start);
+      var back = el("button", {cls:"btn laguna"}); back.innerHTML = '<svg><use href="#ic-map"/></svg>Volver al mapa';
+      back.addEventListener("click", function(){ showScreen("hub"); });
+      row.appendChild(again); row.appendChild(back);
+      host.appendChild(row);
+    }
+
+    return {start:start, reset:reset};
+  })();
+
+  /* ============================================================
+     MISIÓN 3: MEMORIA DE PODER
+  ============================================================ */
+  var MEMO_PAIRS = [
+    {a:{t:"RABIA", e:"😡"}, b:{t:"RESPIRAR HONDO", e:"🌬️"}},
+    {a:{t:"TRISTEZA", e:"😢"}, b:{t:"CONTAR LO QUE SIENTO", e:"💬"}},
+    {a:{t:"PELEA", e:"💥"}, b:{t:"RECONCILIACIÓN", e:"🤝"}},
+    {a:{t:"ENOJO", e:"😤"}, b:{t:"ABRAZAR UN ÁRBOL", e:"🌳"}},
+    {a:{t:"AMISTAD", e:"👫"}, b:{t:"PERDONAR", e:"💖"}},
+    {a:{t:"AGITACIÓN", e:"😰"}, b:{t:"AGUA FRESCA", e:"💧"}}
+  ];
+
+  var Memoria = (function(){
+    var cards = [], flipped = [], matches = 0, wrongTries = 0, lock=false;
+
+    function start(){
+      var deck = [];
+      MEMO_PAIRS.forEach(function(pair, i){
+        deck.push({pairId:i, t:pair.a.t, e:pair.a.e});
+        deck.push({pairId:i, t:pair.b.t, e:pair.b.e});
+      });
+      cards = shuffle(deck);
+      flipped = []; matches = 0; wrongTries = 0; lock=false;
+      renderStats();
+      render();
+    }
+    function reset(){ matches=0; wrongTries=0; }
+
+    function renderStats(){
+      $("#memoStats").innerHTML = '<span>Parejas: ' + matches + '/' + MEMO_PAIRS.length + '</span><span>Intentos fallidos: ' + wrongTries + '</span>';
+    }
+
+    function render(){
+      var host = $("#memoGame");
+      host.innerHTML = "";
+      var grid = el("div", {cls:"memo-grid"});
+      cards.forEach(function(card, i){
+        var cel = el("div", {cls:"memo-card" + (card.matched ? " matched" : "") + (card.flippedNow ? " flipped" : "")});
+        cel.innerHTML =
+          '<div class="memo-card-inner">' +
+            '<div class="memo-face memo-back"><svg style="width:22px;height:22px;color:#fff"><use href="#ic-star"/></svg></div>' +
+            '<div class="memo-face memo-front"><span class="emo">' + card.e + '</span><span>' + card.t + '</span></div>' +
+          '</div>';
+        if(!card.matched){
+          cel.addEventListener("click", function(){ flip(i); });
+        }
+        grid.appendChild(cel);
+      });
+      host.appendChild(grid);
+    }
+
+    function flip(i){
+      if(lock) return;
+      var card = cards[i];
+      if(card.matched || card.flippedNow) return;
+      card.flippedNow = true;
+      flipped.push(i);
+      render();
+      if(flipped.length === 2){
+        lock = true;
+        var a = cards[flipped[0]], b = cards[flipped[1]];
+        if(a.pairId === b.pairId){
+          setTimeout(function(){
+            a.matched = true; b.matched = true;
+            matches++;
+            flipped = []; lock=false;
+            renderStats(); render();
+            if(matches === MEMO_PAIRS.length){ finish(); }
+          }, 500);
+        } else {
+          wrongTries++;
+          renderStats();
+          setTimeout(function(){
+            a.flippedNow = false; b.flippedNow = false;
+            flipped = []; lock=false;
+            render();
+          }, 850);
+        }
+      }
+    }
+
+    function finish(){
+      var pct = clamp(100 - wrongTries*8, 40, 100);
+      setScore("memoria", pct);
+      var host = $("#memoGame");
+      var box = el("div", {cls:"result-box"});
+      box.innerHTML = '<div class="big-score">' + pct + '%</div><p>¡Completaste las 6 parejas con ' + wrongTries + ' intento(s) fallido(s)!</p>';
+      host.appendChild(box);
+      var row = el("div", {cls:"btn-row"});
+      var again = el("button", {cls:"btn secondary"}); again.innerHTML = '<svg><use href="#ic-refresh"/></svg>Jugar de nuevo';
+      again.addEventListener("click", start);
+      var back = el("button", {cls:"btn laguna"}); back.innerHTML = '<svg><use href="#ic-map"/></svg>Volver al mapa';
+      back.addEventListener("click", function(){ showScreen("hub"); });
+      row.appendChild(again); row.appendChild(back);
+      host.appendChild(row);
+    }
+
+    return {start:start, reset:reset};
+  })();
+
+  /* ============================================================
+     MISIÓN 4: SECUENCIA (LÍNEA DEL TIEMPO)
+  ============================================================ */
+  var SEQ_EVENTS = [
+    "El niño y Pedro juegan a los superhéroes con sus muñecos de trapo.",
+    "Juegan a los superhéroes luchadores y terminan cubiertos de tierra.",
+    "Las mamás llegan, se enojan y empiezan a discutir muy fuerte.",
+    "El niño se va a casa con su mamá y dejan de saludar a doña Leticia.",
+    "Los niños dibujan en la tierra a las mamás tomadas de la mano.",
+    "Las mamás se piden perdón y se abrazan felices."
+  ];
+
+  var Secuencia = (function(){
+    var displayOrder = [], userOrder = [];
+
+    function start(){
+      displayOrder = shuffle(SEQ_EVENTS.map(function(_,i){ return i; }));
+      userOrder = [];
+      $("#seqResult").innerHTML = "";
+      $("#seqActions").style.display = "flex";
+      renderTimeline();
+      renderGrid();
+    }
+    function reset(){ userOrder = []; }
+
+    function renderTimeline(){
+      var strip = $("#seqTimeline");
+      strip.innerHTML = "";
+      if(userOrder.length === 0){
+        strip.appendChild(el("span", {text:"Toca las tarjetas de abajo en el orden correcto ↓", attrs:{style:"color:var(--ink-soft);font-weight:700;font-size:.85rem"}}));
+      }
+      userOrder.forEach(function(origIdx, pos){
+        var chip = el("div", {cls:"timeline-chip"});
+        chip.textContent = (pos+1) + ". " + SEQ_EVENTS[origIdx].slice(0,26) + (SEQ_EVENTS[origIdx].length>26?"…":"");
+        chip.id = "chip-" + origIdx;
+        strip.appendChild(chip);
+      });
+      $("#btnSeqCheck").disabled = userOrder.length !== SEQ_EVENTS.length;
+    }
+
+    function renderGrid(){
+      var grid = $("#seqGrid");
+      grid.innerHTML = "";
+      displayOrder.forEach(function(origIdx){
+        var used = userOrder.indexOf(origIdx) > -1;
+        var card = el("div", {cls:"seq-card" + (used ? " seq-used" : "")});
+        card.textContent = SEQ_EVENTS[origIdx];
+        if(used){
+          var pos = userOrder.indexOf(origIdx);
+          var badge = el("div", {cls:"seq-num", text:String(pos+1)});
+          card.appendChild(badge);
+        } else {
+          card.addEventListener("click", function(){
+            userOrder.push(origIdx);
+            renderTimeline(); renderGrid();
+          });
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    $("#btnSeqUndo").addEventListener("click", function(){
+      userOrder.pop();
+      renderTimeline(); renderGrid();
+    });
+
+    $("#btnSeqCheck").addEventListener("click", function(){
+      var correctPositions = 0;
+      userOrder.forEach(function(origIdx, pos){
+        if(origIdx === pos) correctPositions++;
+      });
+      $all(".timeline-chip").forEach(function(chip, pos){
+        var origIdx = userOrder[pos];
+        chip.classList.add(origIdx === pos ? "chip-correct" : "chip-wrong");
+      });
+      var pct = Math.round(correctPositions/SEQ_EVENTS.length*100);
+      setScore("secuencia", pct);
+      $("#seqActions").style.display = "none";
+      var box = el("div", {cls:"result-box"});
+      box.innerHTML = '<div class="big-score">' + correctPositions + '/' + SEQ_EVENTS.length + '</div><p>Ubicaste correctamente el ' + pct + '% de los momentos de la historia.</p>';
+      var row = el("div", {cls:"btn-row"});
+      var again = el("button", {cls:"btn secondary"}); again.innerHTML = '<svg><use href="#ic-refresh"/></svg>Jugar de nuevo';
+      again.addEventListener("click", start);
+      var back = el("button", {cls:"btn laguna"}); back.innerHTML = '<svg><use href="#ic-map"/></svg>Volver al mapa';
+      back.addEventListener("click", function(){ showScreen("hub"); });
+      row.appendChild(again); row.appendChild(back);
+      box.appendChild(row);
+      $("#seqResult").innerHTML = "";
+      $("#seqResult").appendChild(box);
+    });
+
+    return {start:start, reset:reset};
+  })();
+
+  /* ============================================================
+     MISIÓN 5: SEMÁFORO DE LA CALMA
+  ============================================================ */
+  var SEM_ITEMS = [
+    {t:"Respirar lento y profundo", ok:true, note:"¡Sí! Respirar nos ayuda a pensar mejor."},
+    {t:"Gritar y decir palabras feas", ok:false, note:"Eso puede lastimar a otros y hacer todo peor."},
+    {t:"Abrazar un árbol", ok:true, note:"Como los superhéroes de la reconciliación."},
+    {t:"Empujar o golpear", ok:false, note:"Actuar con rabia puede herir a los demás."},
+    {t:"Bañarme con agua fresca", ok:true, note:"El agua fresca ayuda a calmar el cuerpo."},
+    {t:"Contarle a alguien lo que siento", ok:true, note:"Hablar de nuestras emociones nos hace bien."},
+    {t:"Pintar o dibujar algo bonito", ok:true, note:"Crear cosas felices ayuda a que pase la rabia."},
+    {t:"Caminar tranquilamente", ok:true, note:"Moverse despacio ayuda a bajar la rabia."}
+  ];
+
+  var Semaforo = (function(){
+    var order = [], idx = 0, correctCount = 0;
+
+    function start(){
+      order = shuffle(SEM_ITEMS.map(function(_,i){ return i; }));
+      idx = 0; correctCount = 0;
+      renderDots();
+      renderItem();
+    }
+    function reset(){ idx=0; correctCount=0; }
+
+    function renderDots(){
+      var wrap = $("#semDots"); wrap.innerHTML = "";
+      order.forEach(function(){ wrap.appendChild(el("span")); });
+    }
+    function markDot(i, ok){
+      var dots = $all("#semDots span");
+      dots[i].className = ok ? "dot-correct" : "dot-wrong";
+    }
+    function currentDot(){
+      var dots = $all("#semDots span");
+      dots.forEach(function(d,i){ if(i===idx && !d.className) d.className="dot-current"; });
+    }
+
+    function renderItem(){
+      var host = $("#semGame");
+      if(idx >= order.length){ return finish(); }
+      currentDot();
+      var item = SEM_ITEMS[order[idx]];
+      host.innerHTML = "";
+      host.appendChild(el("div", {cls:"semaforo-card", text: item.t}));
+      var choices = el("div", {cls:"semaforo-choices"});
+      var siBtn = el("button", {cls:"choice-btn si", attrs:{type:"button"}});
+      siBtn.innerHTML = '<svg><use href="#ic-check"/></svg>Sí ayuda a calmarme';
+      var noBtn = el("button", {cls:"choice-btn no", attrs:{type:"button"}});
+      noBtn.innerHTML = '<svg><use href="#ic-cross"/></svg>No ayuda, puede lastimar';
+      siBtn.addEventListener("click", function(){ choose(true, item); });
+      noBtn.addEventListener("click", function(){ choose(false, item); });
+      choices.appendChild(siBtn); choices.appendChild(noBtn);
+      host.appendChild(choices);
+      host.appendChild(el("div", {cls:"feedback-note", attrs:{id:"semFeedback"}}));
+    }
+
+    function choose(guess, item){
+      var correct = guess === item.ok;
+      if(correct) correctCount++;
+      markDot(idx, correct);
+      $all(".choice-btn").forEach(function(b){ b.setAttribute("disabled","true"); });
+      var fb = $("#semFeedback");
+      fb.textContent = (correct ? "✅ ¡Correcto! " : "❌ ") + item.note;
+      fb.style.color = correct ? "var(--success)" : "var(--danger)";
+      var row = el("div", {cls:"btn-row"});
+      var nb = el("button", {cls:"btn laguna", text: idx < order.length-1 ? "Siguiente" : "Ver resultado"});
+      nb.addEventListener("click", function(){ idx++; renderItem(); });
+      row.appendChild(nb);
+      $("#semGame").appendChild(row);
+    }
+
+    function finish(){
+      var pct = Math.round(correctCount/order.length*100);
+      setScore("semaforo", pct);
+      var host = $("#semGame");
+      host.innerHTML = "";
+      var box = el("div", {cls:"result-box"});
+      box.innerHTML = '<div class="big-score">' + correctCount + '/' + order.length + '</div><p>Clasificaste correctamente el ' + pct + '% de las reacciones.</p>';
+      host.appendChild(box);
+      var row = el("div", {cls:"btn-row"});
+      var again = el("button", {cls:"btn secondary"}); again.innerHTML = '<svg><use href="#ic-refresh"/></svg>Jugar de nuevo';
+      again.addEventListener("click", start);
+      var back = el("button", {cls:"btn laguna"}); back.innerHTML = '<svg><use href="#ic-map"/></svg>Volver al mapa';
+      back.addEventListener("click", function(){ showScreen("hub"); });
+      row.appendChild(again); row.appendChild(back);
+      host.appendChild(row);
+    }
+
+    return {start:start, reset:reset};
+  })();
+
+  /* ============================================================
+     INICIO
+  ============================================================ */
+  loadState();
+  applyTheme();
+  renderMissionMap();
+  updateHUD();
+  if(window.matchMedia){
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener && window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+  }
+
+})();
+</script>
